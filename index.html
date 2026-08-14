@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ref Cleaner – Công cụ dọn bài Link Ref</title>
+  <title>Ref Cleaner</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -64,9 +64,11 @@
     .btn-danger:hover { background: #dc2626; }
     .btn-secondary { background: #475569; }
     .btn-secondary:hover { background: #334155; }
+    .btn-warning { background: #f59e0b; }
+    .btn-warning:hover { background: #d97706; }
     .stats {
       display: flex;
-      gap: 16px;
+      gap: 12px;
       margin-bottom: 16px;
       flex-wrap: wrap;
     }
@@ -74,54 +76,42 @@
       background: #0f172a;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 18px;
-      min-width: 140px;
+      padding: 12px 16px;
+      min-width: 120px;
       text-align: center;
     }
-    .stat-number {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--primary);
-    }
-    .stat-label {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .stat-number { font-size: 22px; font-weight: 700; }
+    .stat-label { font-size: 13px; color: var(--muted); margin-top: 2px; }
     table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
     th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); }
     th { background: #334155; }
     a { color: var(--primary); text-decoration: none; }
     .empty { text-align: center; padding: 24px; color: var(--muted); }
-    footer {
-      text-align: center;
-      margin-top: 40px;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    footer { text-align: center; margin-top: 40px; font-size: 13px; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>Ref Cleaner</h1>
-      <p class="subtitle">Công cụ hỗ trợ cộng đồng tìm & theo dõi bài viết có Link Ref trên X</p>
+      <p class="subtitle">Công cụ hỗ trợ tìm & theo dõi bài viết có Link Ref trên X</p>
     </header>
 
     <div class="card">
       <label>Username cần kiểm tra</label>
-      <input type="text" id="username" placeholder="Ví dụ: Bearcrypto2021">
+      <input type="text" id="username" placeholder="Ví dụ: bearbaba">
+      
       <div class="btn-group">
-        <button class="btn-primary" onclick="checkRefLinks()">Tìm bài có Link Ref</button>
-        <button class="btn-success" onclick="checkAllLinks()">Tìm tất cả bài có Link</button>
+        <button class="btn-primary" onclick="search('ref')">Tìm bài có Ref</button>
+        <button class="btn-warning" onclick="search('linkday')">Tìm "link đây"</button>
+        <button class="btn-success" onclick="search('all')">Tìm tất cả Link</button>
       </div>
     </div>
 
     <div class="card">
-      <!-- Thống kê -->
       <div class="stats">
         <div class="stat-box">
-          <div class="stat-number" id="totalCount">0</div>
+          <div class="stat-number" id="totalCount" style="color:#0ea5e9">0</div>
           <div class="stat-label">Tổng số bài</div>
         </div>
         <div class="stat-box">
@@ -157,8 +147,8 @@
     </div>
 
     <footer>
-      Ref Cleaner • Chỉ lưu dữ liệu trên máy bạn (localStorage)<br>
-      Công cụ hỗ trợ cộng đồng • Không thu thập thông tin
+      Ref Cleaner • Dữ liệu chỉ lưu trên máy bạn<br>
+      Công cụ hỗ trợ cộng đồng
     </footer>
   </div>
 
@@ -242,18 +232,20 @@
       return document.getElementById('username').value.trim().replace('@', '');
     }
 
-    function checkRefLinks() {
+    function search(type) {
       const user = getUser();
       if (!user) return alert('Nhập username trước');
 
-      const q = `from:${user} (ref OR referral OR "link ref" OR "tuyển ref" OR "link đây" OR "Link đây" OR "code đây" OR "mời bạn" OR "đăng ký qua" OR invite OR "?ref=" OR "?r=" OR "?invite=" OR "?code=" OR "/ref/" OR "startApp=ref")`;
+      let q = '';
+      if (type === 'ref') {
+        q = `from:${user} (ref OR referral OR "tuyển ref" OR "link ref" OR invite)`;
+      } else if (type === 'linkday') {
+        q = `from:${user} ("link đây" OR "Link đây" OR "code đây")`;
+      } else {
+        q = `from:${user} filter:links`;
+      }
+
       window.open(`https://x.com/search?q=${encodeURIComponent(q)}&f=live`, '_blank');
-    }
-
-    function checkAllLinks() {
-      const user = getUser();
-      if (!user) return alert('Nhập username trước');
-      window.open(`https://x.com/search?q=${encodeURIComponent(`from:${user} filter:links`)}&f=live`, '_blank');
     }
 
     setInterval(render, 4000);
